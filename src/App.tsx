@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
+import {Analytics} from '@vercel/analytics/react';
 import confetti from 'canvas-confetti';
 import {
   ArrowRight,
@@ -605,6 +606,8 @@ export default function App() {
         forecast={currentForecast}
         serial={serial}
       />
+
+      <Analytics />
     </div>
   );
 }
