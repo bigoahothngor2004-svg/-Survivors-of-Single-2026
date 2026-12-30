@@ -277,12 +277,12 @@ export default function App() {
 
       {/* Top Bar */}
       {!isFireworks && (
-        <header className="relative z-10 w-full px-3 sm:px-8 pt-2 sm:pt-4 pb-1 shrink-0">
+        <header className="app-header relative z-10 px-3 sm:px-8 pt-2 sm:pt-4 pb-1 shrink-0">
           <div className="mx-auto max-w-4xl flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleStartOver}
-              className="font-display text-[clamp(0.95rem,4.2vw,1.25rem)] font-extrabold tracking-tight text-[#17142C] whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[44px] flex items-center"
+              className="app-header-btn font-display text-[clamp(0.95rem,4.2vw,1.25rem)] font-extrabold tracking-tight text-[#17142C] whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[44px] flex items-center"
             >
               Survivors of Single 2026
             </button>
@@ -294,12 +294,12 @@ export default function App() {
       )}
 
       {/* Main Content Stage */}
-      <main className="relative z-10 flex-1 flex items-center justify-center w-full px-3 sm:px-6 py-2 sm:py-6">
+      <main className="app-main relative z-10 flex-1 flex items-center justify-center w-full px-3 sm:px-6 py-2 sm:py-6">
         {/* STEP 1: ENTER NAME */}
         {step === 'name' && (
           <section className="w-full max-w-lg sm:max-w-xl animate-card-enter">
-            <div className="party-card rounded-2xl sm:rounded-3xl p-4 sm:p-9 text-center">
-              <div className="mx-auto mb-2 sm:mb-4 h-[clamp(76px,13dvh,148px)] w-[clamp(76px,13dvh,148px)] flex items-center justify-center animate-float-slow">
+            <div className="party-card first-screen-card rounded-2xl sm:rounded-3xl p-4 sm:p-9 text-center">
+              <div className="first-screen-trophy mx-auto mb-2 sm:mb-4 h-20 w-20 sm:h-36 sm:w-36 flex items-center justify-center animate-float-slow">
                 {!heroImgFailed ? (
                   <img
                     src={TROPHY_IMG}
@@ -315,22 +315,22 @@ export default function App() {
                 )}
               </div>
 
-              <p className="text-[11px] sm:text-sm font-semibold text-[#FF5C39]">
+              <p className="first-screen-kicker text-[11px] sm:text-sm font-semibold text-[#FF5C39]">
                 New Year’s Eve Club · 2026 Edition
               </p>
 
-              <h1 className="mt-1 sm:mt-2 font-display text-[clamp(1.65rem,6.6vw,3rem)] font-extrabold leading-[1.06] tracking-tight text-[#17142C] text-balance">
+              <h1 className="first-screen-title mt-1 sm:mt-2 font-display text-[28px] sm:text-5xl font-extrabold leading-[1.08] tracking-tight text-[#17142C] text-balance">
                 You survived 2026 single.
               </h1>
 
-              <p className="mt-2 sm:mt-3 text-[clamp(0.84rem,3.3vw,1.08rem)] leading-[1.42] sm:leading-relaxed text-[#4B4663] max-w-md mx-auto text-balance">
+              <p className="first-screen-desc mt-2 sm:mt-3 text-[14px] sm:text-lg leading-[1.4] sm:leading-relaxed text-[#4B4663] max-w-md mx-auto text-balance">
                 One plate, full blanket rights, and zero midnight drama. Grab your official award certificate for the ride into 2027.
               </p>
 
-              <form onSubmit={handleNameSubmit} className="mt-4 sm:mt-6 text-left max-w-sm mx-auto" noValidate>
+              <form onSubmit={handleNameSubmit} className="first-screen-form mt-3 sm:mt-6 text-left max-w-sm mx-auto" noValidate>
                 <label
                   htmlFor="survivor-name"
-                  className="block text-xs sm:text-sm font-bold text-[#17142C] mb-1.5"
+                  className="first-screen-label block text-xs sm:text-sm font-bold text-[#17142C] mb-1.5"
                 >
                   What should we put on your certificate?
                 </label>
@@ -345,7 +345,7 @@ export default function App() {
                   placeholder="Enter your name"
                   maxLength={32}
                   autoComplete="given-name"
-                  className="w-full min-h-[46px] sm:min-h-[52px] rounded-xl sm:rounded-2xl border-2 sm:border-[2.5px] border-[#17142C] bg-[#F8F7F3] px-3.5 py-2.5 text-base font-semibold text-[#17142C] placeholder:text-[#7D7891] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FFD23F]/60 transition"
+                  className="first-screen-input w-full h-[48px] sm:h-auto sm:min-h-[52px] rounded-xl sm:rounded-2xl border-2 sm:border-[2.5px] border-[#17142C] bg-[#F8F7F3] px-3.5 py-2.5 text-base font-semibold text-[#17142C] placeholder:text-[#7D7891] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FFD23F]/60 transition"
                 />
                 {nameError && (
                   <p className="mt-1.5 text-xs sm:text-sm font-semibold text-[#C8371B]" role="alert">
@@ -355,7 +355,7 @@ export default function App() {
 
                 <button
                   type="submit"
-                  className="party-btn-primary mt-3 sm:mt-4 w-full min-h-[48px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-5 py-2.5 sm:py-3.5 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="first-screen-btn party-btn-primary mt-2.5 sm:mt-4 w-full h-[48px] sm:h-auto sm:min-h-[54px] rounded-xl sm:rounded-2xl px-5 py-2.5 sm:py-3.5 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <span>Start countdown</span>
                   <ArrowRight className="h-5 w-5 shrink-0" />
