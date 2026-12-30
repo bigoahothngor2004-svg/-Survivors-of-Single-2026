@@ -260,7 +260,7 @@ export default function App() {
 
   return (
     <div
-      className={`relative min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-300 ${
+      className={`relative min-h-[100dvh] flex flex-col justify-between overflow-x-hidden transition-colors duration-300 ${
         isFireworks ? 'bg-[#17142C] text-white' : 'party-backdrop text-[#17142C]'
       }`}
     >
@@ -277,16 +277,16 @@ export default function App() {
 
       {/* Top Bar */}
       {!isFireworks && (
-        <header className="relative z-10 w-full px-4 sm:px-8 pt-5 pb-2">
-          <div className="mx-auto max-w-4xl flex items-center justify-between gap-4">
+        <header className="relative z-10 w-full px-3 sm:px-8 pt-2 sm:pt-4 pb-1 shrink-0">
+          <div className="mx-auto max-w-4xl flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleStartOver}
-              className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#17142C] whitespace-nowrap shrink-0 min-h-[44px] flex items-center"
+              className="font-display text-[clamp(0.95rem,4.2vw,1.25rem)] font-extrabold tracking-tight text-[#17142C] whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[44px] flex items-center"
             >
               Survivors of Single 2026
             </button>
-            <div className="text-xs sm:text-sm font-medium text-[#5B5670] whitespace-nowrap shrink-0 tabular-nums">
+            <div className="text-[11px] sm:text-sm font-medium text-[#5B5670] whitespace-nowrap shrink-0 tabular-nums">
               Step {stepNumber} of 4
             </div>
           </div>
@@ -294,12 +294,12 @@ export default function App() {
       )}
 
       {/* Main Content Stage */}
-      <main className="relative z-10 flex-1 flex items-center justify-center w-full px-4 sm:px-6 py-6 sm:py-10">
+      <main className="relative z-10 flex-1 flex items-center justify-center w-full px-3 sm:px-6 py-2 sm:py-6">
         {/* STEP 1: ENTER NAME */}
         {step === 'name' && (
           <section className="w-full max-w-lg sm:max-w-xl animate-card-enter">
-            <div className="party-card rounded-3xl p-6 sm:p-10 text-center">
-              <div className="mx-auto mb-5 h-36 w-36 sm:h-44 sm:w-44 flex items-center justify-center animate-float-slow">
+            <div className="party-card rounded-2xl sm:rounded-3xl p-4 sm:p-9 text-center">
+              <div className="mx-auto mb-2 sm:mb-4 h-[clamp(76px,13dvh,148px)] w-[clamp(76px,13dvh,148px)] flex items-center justify-center animate-float-slow">
                 {!heroImgFailed ? (
                   <img
                     src={TROPHY_IMG}
@@ -309,28 +309,28 @@ export default function App() {
                     className="h-full w-full object-contain mix-blend-multiply select-none"
                   />
                 ) : (
-                  <div className="h-28 w-28 rounded-full bg-[#FFD23F] border-[2.5px] border-[#17142C] flex items-center justify-center">
-                    <Trophy className="h-14 w-14 text-[#17142C]" />
+                  <div className="h-[72px] w-[72px] sm:h-28 sm:w-28 rounded-full bg-[#FFD23F] border-[2.5px] border-[#17142C] flex items-center justify-center">
+                    <Trophy className="h-9 w-9 sm:h-14 sm:w-14 text-[#17142C]" />
                   </div>
                 )}
               </div>
 
-              <p className="text-xs sm:text-sm font-semibold text-[#FF5C39]">
+              <p className="text-[11px] sm:text-sm font-semibold text-[#FF5C39]">
                 New Year’s Eve Club · 2026 Edition
               </p>
 
-              <h1 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight text-[#17142C] text-balance">
+              <h1 className="mt-1 sm:mt-2 font-display text-[clamp(1.65rem,6.6vw,3rem)] font-extrabold leading-[1.06] tracking-tight text-[#17142C] text-balance">
                 You survived 2026 single.
               </h1>
 
-              <p className="mt-3 text-base sm:text-lg leading-relaxed text-[#4B4663] max-w-md mx-auto text-balance">
+              <p className="mt-2 sm:mt-3 text-[clamp(0.84rem,3.3vw,1.08rem)] leading-[1.42] sm:leading-relaxed text-[#4B4663] max-w-md mx-auto text-balance">
                 One plate, full blanket rights, and zero midnight drama. Grab your official award certificate for the ride into 2027.
               </p>
 
-              <form onSubmit={handleNameSubmit} className="mt-7 text-left max-w-sm mx-auto" noValidate>
+              <form onSubmit={handleNameSubmit} className="mt-4 sm:mt-6 text-left max-w-sm mx-auto" noValidate>
                 <label
                   htmlFor="survivor-name"
-                  className="block text-sm font-bold text-[#17142C] mb-2"
+                  className="block text-xs sm:text-sm font-bold text-[#17142C] mb-1.5"
                 >
                   What should we put on your certificate?
                 </label>
@@ -345,17 +345,17 @@ export default function App() {
                   placeholder="Enter your name"
                   maxLength={32}
                   autoComplete="given-name"
-                  className="w-full min-h-[52px] rounded-2xl border-[2.5px] border-[#17142C] bg-[#F8F7F3] px-4 py-3 text-base font-semibold text-[#17142C] placeholder:text-[#7D7891] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FFD23F]/60 transition"
+                  className="w-full min-h-[46px] sm:min-h-[52px] rounded-xl sm:rounded-2xl border-2 sm:border-[2.5px] border-[#17142C] bg-[#F8F7F3] px-3.5 py-2.5 text-base font-semibold text-[#17142C] placeholder:text-[#7D7891] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FFD23F]/60 transition"
                 />
                 {nameError && (
-                  <p className="mt-2 text-sm font-semibold text-[#C8371B]" role="alert">
+                  <p className="mt-1.5 text-xs sm:text-sm font-semibold text-[#C8371B]" role="alert">
                     {nameError}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  className="party-btn-primary mt-4 w-full min-h-[54px] rounded-2xl px-6 py-3.5 font-display text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="party-btn-primary mt-3 sm:mt-4 w-full min-h-[48px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-5 py-2.5 sm:py-3.5 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <span>Start countdown</span>
                   <ArrowRight className="h-5 w-5 shrink-0" />
@@ -368,16 +368,16 @@ export default function App() {
         {/* STEP 2: COUNTDOWN TO JAN 1, 2027 */}
         {step === 'countdown' && (
           <section className="w-full max-w-lg sm:max-w-2xl animate-card-enter">
-            <div className="party-card rounded-3xl p-6 sm:p-10 text-center">
-              <p className="text-sm font-semibold text-[#2563EB]">
+            <div className="party-card rounded-2xl sm:rounded-3xl p-4 sm:p-9 text-center">
+              <p className="text-xs sm:text-sm font-semibold text-[#2563EB]">
                 Ready for midnight, {userName}?
               </p>
 
-              <h1 className="mt-2 font-display text-3xl sm:text-5xl font-extrabold leading-[1.08] tracking-tight text-[#17142C] text-balance">
+              <h1 className="mt-1 sm:mt-2 font-display text-[clamp(1.6rem,6.5vw,3rem)] font-extrabold leading-[1.06] tracking-tight text-[#17142C] text-balance">
                 {timeLeft.reached ? 'Happy New Year 2027!' : 'Countdown to 2027'}
               </h1>
 
-              <p className="mt-2 text-sm sm:text-base text-[#5B5670]">
+              <p className="mt-1.5 text-xs sm:text-base text-[#5B5670]">
                 {timeLeft.reached
                   ? 'Midnight is here. Your single-survivor reward is unlocked.'
                   : `January 1, 2027 at 00:00 · ${localTimezoneLabel}`}
@@ -385,7 +385,7 @@ export default function App() {
 
               {/* 2x2 on mobile, 4-across on sm+ */}
               <div
-                className="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"
+                className="mt-4 sm:mt-7 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4"
                 aria-live="polite"
                 aria-atomic="true"
               >
@@ -397,16 +397,16 @@ export default function App() {
                 ].map((unit) => (
                   <div
                     key={unit.label}
-                    className="rounded-2xl bg-[#F8F7F3] border-2 border-[#17142C] overflow-hidden pt-5 pb-4 px-2 flex flex-col items-center"
+                    className="rounded-xl sm:rounded-2xl bg-[#F8F7F3] border-2 border-[#17142C] overflow-hidden pt-3.5 pb-3 sm:pt-5 sm:pb-4 px-2 flex flex-col items-center"
                   >
-                    <span className="font-mono text-4xl sm:text-5xl font-bold text-[#17142C] tabular-nums leading-none">
+                    <span className="font-mono text-[clamp(1.85rem,7.2vw,3rem)] font-bold text-[#17142C] tabular-nums leading-none">
                       {unit.value}
                     </span>
-                    <span className="mt-2.5 text-xs font-bold uppercase tracking-wider text-[#5B5670]">
+                    <span className="mt-1.5 sm:mt-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#5B5670]">
                       {unit.label}
                     </span>
                     <span
-                      className="mt-4 h-1.5 w-10 rounded-full"
+                      className="mt-2.5 sm:mt-4 h-1 sm:h-1.5 w-8 sm:w-10 rounded-full"
                       style={{backgroundColor: unit.bar}}
                       aria-hidden="true"
                     />
@@ -414,11 +414,11 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="mt-8 flex flex-col items-center gap-3 max-w-xs mx-auto">
+              <div className="mt-5 sm:mt-8 flex flex-col items-center gap-1.5 sm:gap-3 max-w-xs mx-auto">
                 <button
                   type="button"
                   onClick={() => setStep('gift')}
-                  className="party-btn-secondary w-full min-h-[54px] rounded-2xl px-6 py-3.5 font-display text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="party-btn-secondary w-full min-h-[48px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-5 py-2.5 sm:py-3.5 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Gift className="h-5 w-5 shrink-0" />
                   <span>{timeLeft.reached ? 'Open your gift' : 'Peek early'}</span>
@@ -427,7 +427,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleStartOver}
-                  className="min-h-[44px] px-4 text-sm font-semibold text-[#5B5670] hover:text-[#17142C] underline underline-offset-4 whitespace-nowrap"
+                  className="min-h-[38px] sm:min-h-[44px] px-4 text-xs sm:text-sm font-semibold text-[#5B5670] hover:text-[#17142C] underline underline-offset-4 whitespace-nowrap"
                 >
                   Change name
                 </button>
@@ -439,16 +439,16 @@ export default function App() {
         {/* STEP 3: TAP GIFT BOX */}
         {step === 'gift' && (
           <section className="w-full max-w-lg animate-card-enter">
-            <div className="party-card rounded-3xl p-6 sm:p-10 text-center">
-              <p className="text-sm font-semibold text-[#0D9488]">
+            <div className="party-card rounded-2xl sm:rounded-3xl p-4 sm:p-9 text-center">
+              <p className="text-xs sm:text-sm font-semibold text-[#0D9488]">
                 A little something for {userName}
               </p>
 
-              <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold leading-[1.08] tracking-tight text-[#17142C] text-balance">
+              <h1 className="mt-1 sm:mt-2 font-display text-[clamp(1.5rem,6vw,2.5rem)] font-extrabold leading-[1.08] tracking-tight text-[#17142C] text-balance">
                 Tap the gift box to open it
               </h1>
 
-              <p className="mt-2 text-base text-[#5B5670] max-w-sm mx-auto">
+              <p className="mt-1.5 sm:mt-2 text-[clamp(0.84rem,3.3vw,1rem)] text-[#5B5670] max-w-sm mx-auto">
                 Fireworks and your official 2026 award are waiting inside.
               </p>
 
@@ -457,10 +457,10 @@ export default function App() {
                 onClick={handleOpenGift}
                 disabled={openingGift}
                 aria-label="Open your New Year gift box"
-                className="group relative mx-auto mt-7 mb-7 flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center rounded-full bg-[#F8F7F3] border-[2.5px] border-[#17142C] shadow-[6px_6px_0px_#17142C] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-[#FFD23F]"
+                className="group relative mx-auto my-4 sm:my-7 flex h-[clamp(160px,28dvh,248px)] w-[clamp(160px,28dvh,248px)] items-center justify-center rounded-full bg-[#F8F7F3] border-[2.5px] border-[#17142C] shadow-[5px_5px_0px_#17142C] sm:shadow-[6px_6px_0px_#17142C] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-[#FFD23F]"
               >
                 <div
-                  className={`h-44 w-44 sm:h-52 sm:w-52 flex items-center justify-center ${
+                  className={`h-[78%] w-[78%] flex items-center justify-center ${
                     openingGift ? 'animate-gift-pop' : 'animate-gift-wiggle'
                   }`}
                 >
@@ -473,7 +473,7 @@ export default function App() {
                       className="h-full w-full object-contain mix-blend-multiply select-none pointer-events-none"
                     />
                   ) : (
-                    <Gift className="h-28 w-28 text-[#FF5C39]" />
+                    <Gift className="h-20 w-20 sm:h-28 sm:w-28 text-[#FF5C39]" />
                   )}
                 </div>
               </button>
@@ -482,7 +482,7 @@ export default function App() {
                 type="button"
                 onClick={handleOpenGift}
                 disabled={openingGift}
-                className="party-btn-primary w-full max-w-xs mx-auto min-h-[54px] rounded-2xl px-6 py-3.5 font-display text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-70"
+                className="party-btn-primary w-full max-w-xs mx-auto min-h-[48px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-6 py-2.5 sm:py-3.5 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-70"
               >
                 <span>{openingGift ? 'Opening…' : 'Open gift box'}</span>
               </button>
@@ -493,19 +493,19 @@ export default function App() {
         {/* STEP 4: FIREWORKS FINALE */}
         {step === 'fireworks' && (
           <section className="w-full max-w-xl text-center animate-card-enter px-2">
-            <p className="text-sm sm:text-base font-semibold tracking-wide text-[#FFD23F]">
+            <p className="text-xs sm:text-base font-semibold tracking-wide text-[#FFD23F]">
               Cheers to 2027
             </p>
-            <h1 className="mt-3 font-display text-4xl sm:text-6xl font-extrabold leading-[1.06] tracking-tight text-white text-balance drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]">
+            <h1 className="mt-2 sm:mt-3 font-display text-[clamp(2rem,8.5vw,3.75rem)] font-extrabold leading-[1.06] tracking-tight text-white text-balance drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]">
               Happy New Year, {userName}!
             </h1>
-            <p className="mt-4 text-lg sm:text-xl font-medium text-white/90 max-w-md mx-auto text-balance">
+            <p className="mt-3 sm:mt-4 text-[clamp(0.95rem,4vw,1.25rem)] font-medium text-white/90 max-w-md mx-auto text-balance">
               You officially survived 2026 solo — and looked great doing it.
             </p>
             <button
               type="button"
               onClick={handleSkipToCertificate}
-              className="mt-8 inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border-2 border-white/80 bg-white/15 px-6 py-3 font-bold text-white backdrop-blur-sm hover:bg-white/25 transition whitespace-nowrap"
+              className="mt-6 sm:mt-8 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl sm:rounded-2xl border-2 border-white/80 bg-white/15 px-6 py-2.5 font-bold text-white backdrop-blur-sm hover:bg-white/25 transition whitespace-nowrap"
             >
               <span>See certificate now</span>
               <ArrowRight className="h-5 w-5 shrink-0" />
@@ -526,22 +526,22 @@ export default function App() {
             />
 
             {/* Primary thumb-friendly actions */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="mt-3 sm:mt-5 grid grid-cols-[1.55fr_1fr] sm:grid-cols-2 gap-2 sm:gap-3">
               <button
                 type="button"
                 disabled={downloading}
                 onClick={handleDirectDownload}
-                className="party-btn-primary min-h-[54px] rounded-2xl px-6 py-3.5 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-65"
+                className="party-btn-primary min-h-[44px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-3 sm:px-6 py-2 sm:py-3.5 font-display text-[13px] sm:text-lg font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap disabled:opacity-65"
               >
                 {downloadStatus === 'done' ? (
                   <>
-                    <Check className="h-5 w-5 shrink-0" />
+                    <Check className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
                     <span>Downloaded!</span>
                   </>
                 ) : (
                   <>
-                    <Download className="h-5 w-5 shrink-0" />
-                    <span>{downloading ? 'Saving image…' : 'Download certificate'}</span>
+                    <Download className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                    <span>{downloading ? 'Saving…' : 'Download certificate'}</span>
                   </>
                 )}
               </button>
@@ -549,34 +549,34 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShareOpen(true)}
-                className="party-btn-ghost min-h-[54px] rounded-2xl px-6 py-3.5 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+                className="party-btn-ghost min-h-[44px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-3 sm:px-6 py-2 sm:py-3.5 font-display text-[13px] sm:text-lg font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
-                <Share2 className="h-5 w-5 shrink-0" />
+                <Share2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
                 <span>Share</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleAnotherAward}
-                className="party-btn-secondary sm:col-span-2 min-h-[52px] rounded-2xl px-6 py-3 font-display text-base sm:text-lg font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+                className="party-btn-secondary col-span-2 min-h-[42px] sm:min-h-[52px] rounded-xl sm:rounded-2xl px-4 sm:px-6 py-2 sm:py-3 font-display text-[14px] sm:text-lg font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
               >
-                <RefreshCw className="h-5 w-5 shrink-0" />
+                <RefreshCw className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
                 <span>Get another award</span>
               </button>
             </div>
 
             {downloadStatus === 'error' && (
-              <p className="mt-3 text-center text-sm font-semibold text-[#C8371B]" role="status">
+              <p className="mt-2 text-center text-xs sm:text-sm font-semibold text-[#C8371B]" role="status">
                 Could not generate the image. Please try again.
               </p>
             )}
 
             {/* Quiet secondary links */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-semibold text-[#5B5670]">
+            <div className="mt-1.5 sm:mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-xs sm:text-sm font-semibold text-[#5B5670]">
               <button
                 type="button"
                 onClick={handleReplayFireworks}
-                className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-[#17142C] underline underline-offset-4 whitespace-nowrap"
+                className="min-h-[34px] sm:min-h-[44px] inline-flex items-center gap-1.5 hover:text-[#17142C] underline underline-offset-4 whitespace-nowrap"
               >
                 <span>Replay fireworks</span>
               </button>
@@ -584,9 +584,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleStartOver}
-                className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-[#17142C] underline underline-offset-4 whitespace-nowrap"
+                className="min-h-[34px] sm:min-h-[44px] inline-flex items-center gap-1.5 hover:text-[#17142C] underline underline-offset-4 whitespace-nowrap"
               >
-                <RotateCcw className="h-4 w-4 shrink-0" />
+                <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span>Start over</span>
               </button>
             </div>

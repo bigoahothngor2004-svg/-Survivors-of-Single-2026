@@ -23,12 +23,11 @@ export function MinistrySeal({stampKey}: MinistrySealProps) {
       className="animate-seal-stamp relative inline-flex flex-col items-center justify-center select-none shrink-0"
       aria-label="Official Gold Seal: 100% Unbothered. 0% Texted Back."
     >
-      {/* Subtle dangling ribbons behind seal */}
       <svg
         width="160"
         height="160"
         viewBox="0 0 180 180"
-        className="h-32 w-32 sm:h-36 sm:w-36 overflow-visible"
+        className="h-[82px] w-[82px] sm:h-[132px] sm:w-[132px] overflow-visible"
         role="img"
         aria-hidden="true"
       >
@@ -45,7 +44,6 @@ export function MinistrySeal({stampKey}: MinistrySealProps) {
           </radialGradient>
         </defs>
 
-        {/* Serrated gold outer seal */}
         <path
           d={scalloped}
           fill="url(#goldFoil)"
@@ -53,11 +51,9 @@ export function MinistrySeal({stampKey}: MinistrySealProps) {
           strokeWidth="2.5"
         />
 
-        {/* Engraved concentric circles */}
         <circle cx="90" cy="90" r="65" fill="url(#goldInner)" stroke="#5E4003" strokeWidth="1.8" />
         <circle cx="90" cy="90" r="59" fill="none" stroke="#5E4003" strokeWidth="1" strokeDasharray="3 2.5" />
 
-        {/* Tiny top & bottom stars */}
         <text
           x="90"
           y="47"
@@ -71,7 +67,6 @@ export function MinistrySeal({stampKey}: MinistrySealProps) {
           ★ OFFICIAL ★
         </text>
 
-        {/* Main seal quote */}
         <text
           x="90"
           y="78"
@@ -96,7 +91,6 @@ export function MinistrySeal({stampKey}: MinistrySealProps) {
           0% Texted Back.
         </text>
 
-        {/* Bottom archive year */}
         <text
           x="90"
           y="134"

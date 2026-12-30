@@ -21,7 +21,9 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
     overflow-x: hidden;
+    overflow-y: auto;
   }
 
   button {
