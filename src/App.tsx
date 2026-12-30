@@ -260,7 +260,7 @@ export default function App() {
 
   return (
     <div
-      className={`relative min-h-[100dvh] flex flex-col justify-between overflow-x-hidden transition-colors duration-300 ${
+      className={`app-shell relative transition-colors duration-300 ${
         isFireworks ? 'bg-[#17142C] text-white' : 'party-backdrop text-[#17142C]'
       }`}
     >

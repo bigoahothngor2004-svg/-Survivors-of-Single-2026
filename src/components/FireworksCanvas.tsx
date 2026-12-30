@@ -37,12 +37,19 @@ export function FireworksCanvas({active}: {active: boolean}) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    const measure = () => {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+      const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+      canvas.width = w;
+      canvas.height = h;
+      return {w, h};
+    };
+
+    let {w: width, h: height} = measure();
 
     const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      ({w: width, h: height} = measure());
     };
     window.addEventListener('resize', handleResize);
 
