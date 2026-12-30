@@ -236,6 +236,57 @@ function drawScallopedSeal(
   ctx.restore();
 }
 
+export function getCertificateFilename(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `ministry-of-single-affairs-2026-${slug || 'certificate'}.png`;
+}
+
+export function isMobileOrInAppBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod|Android|FBAN|FBAV|Messenger|Instagram|Line\/|MicroMessenger/i.test(ua);
+}
+
+export function triggerBlobDownload(blob: Blob, filename: string): string {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  // Keep blob URL alive long enough for mobile download managers
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return url;
+}
+
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read certificate image'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function waitForFontsBriefly(): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts?.ready) return;
+  try {
+    await Promise.race([
+      document.fonts.ready,
+      new Promise<void>((resolve) => window.setTimeout(resolve, 450)),
+    ]);
+  } catch {
+    // Proceed cleanly with fallback fonts
+  }
+}
+
 export async function renderCertificatePng(
   name: string,
   award: SingleAward,
@@ -244,14 +295,7 @@ export async function renderCertificatePng(
 ): Promise<Blob | null> {
   if (typeof document === 'undefined') return null;
 
-  // Ensure webfonts are loaded before drawing bitmap text
-  if (document.fonts && typeof document.fonts.ready !== 'undefined') {
-    try {
-      await document.fonts.ready;
-    } catch {
-      // Proceed with fallback fonts if font loading check fails
-    }
-  }
+  await waitForFontsBriefly();
 
   const canvas = document.createElement('canvas');
   const W = 1080;
@@ -443,6 +487,32 @@ export async function renderCertificatePng(
   ctx.fillText('Developed by John Hoth Ngor', cx, 1300);
 
   return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), 'image/png');
+    const fallbackFromDataUrl = () => {
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const parts = dataUrl.split(',');
+        if (parts.length < 2) {
+          resolve(null);
+          return;
+        }
+        const binary = atob(parts[1]);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        resolve(new Blob([bytes], {type: 'image/png'}));
+      } catch {
+        resolve(null);
+      }
+    };
+
+    if (typeof canvas.toBlob === 'function') {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else fallbackFromDataUrl();
+      }, 'image/png');
+    } else {
+      fallbackFromDataUrl();
+    }
   });
 }

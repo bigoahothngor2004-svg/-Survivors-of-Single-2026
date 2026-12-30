@@ -1,7 +1,11 @@
 import {useEffect, useState} from 'react';
 import {Check, Copy, Download, Share2, X} from 'lucide-react';
 import {OFFICIAL_MINISTRY_NAME, OFFICIAL_SEAL_TEXT, type SingleAward} from '../data/awards';
-import {renderCertificatePng} from '../utils/certificateImage';
+import {
+  getCertificateFilename,
+  renderCertificatePng,
+  triggerBlobDownload,
+} from '../utils/certificateImage';
 
 interface ShareSheetProps {
   open: boolean;
@@ -65,14 +69,7 @@ export function ShareSheet({open, onClose, name, award, forecast, serial}: Share
     try {
       const blob = await renderCertificatePng(name, award, forecast, serial);
       if (!blob) throw new Error('Image unavailable');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ministry-of-single-affairs-2026-${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'certificate'}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      triggerBlobDownload(blob, getCertificateFilename(name));
       setStatus('downloaded');
       window.setTimeout(() => setStatus('idle'), 2800);
     } catch {

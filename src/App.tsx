@@ -20,10 +20,17 @@ import {
   type SingleAward,
 } from './data/awards';
 import {CertificateCard} from './components/CertificateCard';
+import {DownloadSheet} from './components/DownloadSheet';
 import {FireworksCanvas} from './components/FireworksCanvas';
 import {Footer} from './components/Footer';
 import {ShareSheet} from './components/ShareSheet';
-import {renderCertificatePng} from './utils/certificateImage';
+import {
+  blobToDataUrl,
+  getCertificateFilename,
+  isMobileOrInAppBrowser,
+  renderCertificatePng,
+  triggerBlobDownload,
+} from './utils/certificateImage';
 
 type Step = 'name' | 'countdown' | 'gift' | 'fireworks' | 'certificate';
 
@@ -109,6 +116,10 @@ export default function App() {
   const [stampCount, setStampCount] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<'idle' | 'done' | 'error'>('idle');
+  const [downloadSheetOpen, setDownloadSheetOpen] = useState(false);
+  const [downloadedBlob, setDownloadedBlob] = useState<Blob | null>(null);
+  const [downloadedDataUrl, setDownloadedDataUrl] = useState('');
+  const [downloadedFilename, setDownloadedFilename] = useState('ministry-of-single-affairs-2026-certificate.png');
   const [shareOpen, setShareOpen] = useState(false);
   const fireworksTimerRef = useRef<number | null>(null);
   const cannonTimerRef = useRef<number | null>(null);
@@ -215,14 +226,25 @@ export default function App() {
     try {
       const blob = await renderCertificatePng(userName, currentAward, currentForecast, serial);
       if (!blob) throw new Error('Image unavailable');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ministry-of-single-affairs-2026-${userName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'certificate'}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const filename = getCertificateFilename(userName);
+
+      // Trigger standard browser download immediately
+      try {
+        triggerBlobDownload(blob, filename);
+      } catch {
+        // Fallback sheet below still lets user save/share
+      }
+
+      // On mobile / Facebook / Messenger WebViews, <a download> is often blocked —
+      // show the rendered PNG image sheet so users can save to Photos or long-press.
+      if (isMobileOrInAppBrowser()) {
+        const dataUrl = await blobToDataUrl(blob);
+        setDownloadedBlob(blob);
+        setDownloadedDataUrl(dataUrl);
+        setDownloadedFilename(filename);
+        setDownloadSheetOpen(true);
+      }
+
       setDownloadStatus('done');
       window.setTimeout(() => setDownloadStatus('idle'), 2800);
     } catch {
@@ -605,6 +627,16 @@ export default function App() {
         award={currentAward}
         forecast={currentForecast}
         serial={serial}
+      />
+
+      {/* Mobile / In-App Browser Download Preview Sheet */}
+      <DownloadSheet
+        open={downloadSheetOpen}
+        onClose={() => setDownloadSheetOpen(false)}
+        blob={downloadedBlob}
+        dataUrl={downloadedDataUrl}
+        filename={downloadedFilename}
+        name={userName}
       />
 
       <Analytics />
