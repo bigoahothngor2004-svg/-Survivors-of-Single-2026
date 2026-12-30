@@ -138,14 +138,26 @@ function drawSignature(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(1.18, 1.18);
-  const path = new Path2D(
-    'M14 34C24 12 36 8 33 25C31 35 20 44 12 42M31 28C37 22 44 23 44 29C44 35 52 33 56 26C58 21 55 11 58 26C60 34 65 24 68 27C71 30 76 29 79 25M92 14C89 24 85 37 84 40M86 27C93 27 101 25 106 21M106 13C103 23 101 34 103 36C106 39 114 25 119 26C124 27 121 35 127 33C133 31 138 14 140 11C137 22 135 33 139 34C144 35 148 25 153 26C158 27 156 36 164 33C172 30 183 27 196 28',
-  );
   ctx.strokeStyle = '#131A2E';
   ctx.lineWidth = 2.2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.stroke(path);
+  try {
+    const path = new Path2D(
+      'M14 34C24 12 36 8 33 25C31 35 20 44 12 42M31 28C37 22 44 23 44 29C44 35 52 33 56 26C58 21 55 11 58 26C60 34 65 24 68 27C71 30 76 29 79 25M92 14C89 24 85 37 84 40M86 27C93 27 101 25 106 21M106 13C103 23 101 34 103 36C106 39 114 25 119 26C124 27 121 35 127 33C133 31 138 14 140 11C137 22 135 33 139 34C144 35 148 25 153 26C158 27 156 36 164 33C172 30 183 27 196 28',
+    );
+    ctx.stroke(path);
+  } catch {
+    ctx.beginPath();
+    ctx.moveTo(14, 34);
+    ctx.bezierCurveTo(24, 12, 36, 8, 33, 25);
+    ctx.bezierCurveTo(31, 35, 20, 44, 12, 42);
+    ctx.moveTo(36, 26);
+    ctx.bezierCurveTo(54, 12, 64, 36, 80, 24);
+    ctx.bezierCurveTo(96, 14, 108, 36, 126, 24);
+    ctx.bezierCurveTo(146, 14, 166, 32, 194, 26);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -248,7 +260,31 @@ export function getCertificateFilename(name: string): string {
 export function isMobileOrInAppBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
-  return /iPhone|iPad|iPod|Android|FBAN|FBAV|Messenger|Instagram|Line\/|MicroMessenger/i.test(ua);
+  const isMobileUa =
+    /iPhone|iPad|iPod|Android|FBAN|FBAV|Messenger|Instagram|Line\/|MicroMessenger|WebView/i.test(
+      ua,
+    );
+  const isIpadOs =
+    navigator.platform === 'MacIntel' && typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1;
+  return isMobileUa || isIpadOs;
+}
+
+export function needsDownloadPreviewSheet(): boolean {
+  if (typeof window === 'undefined') return false;
+  let inIframe = false;
+  try {
+    inIframe = window.self !== window.top;
+  } catch {
+    inIframe = true;
+  }
+  return inIframe || isMobileOrInAppBrowser();
+}
+
+export interface CertificateAsset {
+  blob: Blob | null;
+  dataUrl: string;
+  objectUrl: string;
+  filename: string;
 }
 
 export function triggerBlobDownload(blob: Blob, filename: string): string {
@@ -515,4 +551,18 @@ export async function renderCertificatePng(
       fallbackFromDataUrl();
     }
   });
+}
+
+export async function renderCertificateAsset(
+  name: string,
+  award: SingleAward,
+  forecast: string,
+  serial: string,
+): Promise<CertificateAsset | null> {
+  const blob = await renderCertificatePng(name, award, forecast, serial);
+  if (!blob) return null;
+  const filename = getCertificateFilename(name);
+  const dataUrl = await blobToDataUrl(blob);
+  const objectUrl = URL.createObjectURL(blob);
+  return {blob, dataUrl, objectUrl, filename};
 }

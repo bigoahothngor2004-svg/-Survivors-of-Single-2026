@@ -1,12 +1,12 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {Check, Download, Share2, X} from 'lucide-react';
-import {triggerBlobDownload} from '../utils/certificateImage';
 
 interface DownloadSheetProps {
   open: boolean;
   onClose: () => void;
   blob: Blob | null;
   dataUrl: string;
+  objectUrl: string;
   filename: string;
   name: string;
 }
@@ -16,6 +16,7 @@ export function DownloadSheet({
   onClose,
   blob,
   dataUrl,
+  objectUrl,
   filename,
   name,
 }: DownloadSheetProps) {
@@ -33,41 +34,42 @@ export function DownloadSheet({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
+  const shareFile = useMemo(() => {
+    if (!blob) return null;
+    try {
+      return new File([blob], filename, {type: 'image/png'});
+    } catch {
+      return null;
+    }
+  }, [blob, filename]);
+
+  const canShareFile = useMemo(() => {
+    if (!shareFile || typeof navigator === 'undefined') return false;
+    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+      return false;
+    }
+    try {
+      return navigator.canShare({files: [shareFile]});
+    } catch {
+      return false;
+    }
+  }, [shareFile]);
+
   if (!open || !dataUrl) return null;
 
-  const canShareFile =
-    typeof navigator !== 'undefined' &&
-    typeof navigator.share === 'function' &&
-    typeof navigator.canShare === 'function' &&
-    blob !== null &&
-    (() => {
-      try {
-        return navigator.canShare({files: [new File([blob], filename, {type: 'image/png'})]});
-      } catch {
-        return false;
-      }
-    })();
+  const downloadHref = objectUrl || dataUrl;
 
   const handleSaveViaShare = async () => {
-    if (!blob || !navigator.share) return;
+    if (!shareFile || !navigator.share) return;
     try {
-      const file = new File([blob], filename, {type: 'image/png'});
       await navigator.share({
         title: `Ministry of Single Affairs — ${name}`,
-        files: [file],
+        files: [shareFile],
       });
       setSavedNotice('shared');
       window.setTimeout(() => setSavedNotice('idle'), 2400);
     } catch {
-      // User canceled share sheet — do nothing
-    }
-  };
-
-  const handleDownloadClick = () => {
-    if (blob) {
-      triggerBlobDownload(blob, filename);
-      setSavedNotice('downloaded');
-      window.setTimeout(() => setSavedNotice('idle'), 2400);
+      // User dismissed share sheet
     }
   };
 
@@ -91,10 +93,10 @@ export function DownloadSheet({
               id="download-sheet-title"
               className="font-display text-xl font-extrabold tracking-tight text-[#17142C]"
             >
-              Your certificate is ready
+              Save your certificate
             </h2>
             <p className="mt-0.5 text-xs sm:text-sm text-[#5B5670]">
-              Tap Save below, or press and hold the image to save it to Photos.
+              Tap Download below, or press and hold the image to save it to your phone.
             </p>
           </div>
           <button
@@ -136,12 +138,17 @@ export function DownloadSheet({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={handleDownloadClick}
+          {/* Real native <a download> anchor preserves user gesture on every browser */}
+          <a
+            href={downloadHref}
+            download={filename}
+            onClick={() => {
+              setSavedNotice('downloaded');
+              window.setTimeout(() => setSavedNotice('idle'), 2400);
+            }}
             className={`${
               canShareFile ? 'party-btn-secondary' : 'party-btn-primary'
-            } w-full min-h-[48px] rounded-2xl px-5 py-3 font-bold text-base flex items-center justify-center gap-2 whitespace-nowrap`}
+            } w-full min-h-[48px] rounded-2xl px-5 py-3 font-bold text-base flex items-center justify-center gap-2 whitespace-nowrap no-underline`}
           >
             {savedNotice === 'downloaded' ? (
               <>
@@ -154,7 +161,7 @@ export function DownloadSheet({
                 <span>Download PNG image</span>
               </>
             )}
-          </button>
+          </a>
         </div>
       </div>
     </div>

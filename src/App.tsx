@@ -25,11 +25,9 @@ import {FireworksCanvas} from './components/FireworksCanvas';
 import {Footer} from './components/Footer';
 import {ShareSheet} from './components/ShareSheet';
 import {
-  blobToDataUrl,
-  getCertificateFilename,
-  isMobileOrInAppBrowser,
-  renderCertificatePng,
-  triggerBlobDownload,
+  needsDownloadPreviewSheet,
+  renderCertificateAsset,
+  type CertificateAsset,
 } from './utils/certificateImage';
 
 type Step = 'name' | 'countdown' | 'gift' | 'fireworks' | 'certificate';
@@ -117,9 +115,7 @@ export default function App() {
   const [downloading, setDownloading] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<'idle' | 'done' | 'error'>('idle');
   const [downloadSheetOpen, setDownloadSheetOpen] = useState(false);
-  const [downloadedBlob, setDownloadedBlob] = useState<Blob | null>(null);
-  const [downloadedDataUrl, setDownloadedDataUrl] = useState('');
-  const [downloadedFilename, setDownloadedFilename] = useState('ministry-of-single-affairs-2026-certificate.png');
+  const [certAsset, setCertAsset] = useState<CertificateAsset | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const fireworksTimerRef = useRef<number | null>(null);
   const cannonTimerRef = useRef<number | null>(null);
@@ -220,31 +216,17 @@ export default function App() {
     fireMiniConfetti();
   };
 
-  const handleDirectDownload = async () => {
+  const handleFallbackDownloadClick = async () => {
     setDownloading(true);
     setDownloadStatus('idle');
     try {
-      const blob = await renderCertificatePng(userName, currentAward, currentForecast, serial);
-      if (!blob) throw new Error('Image unavailable');
-      const filename = getCertificateFilename(userName);
-
-      // Trigger standard browser download immediately
-      try {
-        triggerBlobDownload(blob, filename);
-      } catch {
-        // Fallback sheet below still lets user save/share
-      }
-
-      // On mobile / Facebook / Messenger WebViews, <a download> is often blocked —
-      // show the rendered PNG image sheet so users can save to Photos or long-press.
-      if (isMobileOrInAppBrowser()) {
-        const dataUrl = await blobToDataUrl(blob);
-        setDownloadedBlob(blob);
-        setDownloadedDataUrl(dataUrl);
-        setDownloadedFilename(filename);
-        setDownloadSheetOpen(true);
-      }
-
+      const asset = await renderCertificateAsset(userName, currentAward, currentForecast, serial);
+      if (!asset) throw new Error('Image unavailable');
+      setCertAsset((prev) => {
+        if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+        return asset;
+      });
+      setDownloadSheetOpen(true);
       setDownloadStatus('done');
       window.setTimeout(() => setDownloadStatus('idle'), 2800);
     } catch {
@@ -269,6 +251,40 @@ export default function App() {
     () => generateCertificateSerial(userName || 'Survivor', currentAward.id),
     [userName, currentAward.id],
   );
+
+  // Pre-render the certificate PNG whenever the certificate screen is active
+  // so Download certificate is a real synchronous <a download> link.
+  useEffect(() => {
+    if (step !== 'certificate') return;
+    let cancelled = false;
+    let createdUrl = '';
+
+    renderCertificateAsset(userName, currentAward, currentForecast, serial)
+      .then((asset) => {
+        if (cancelled || !asset) {
+          if (asset?.objectUrl) URL.revokeObjectURL(asset.objectUrl);
+          return;
+        }
+        createdUrl = asset.objectUrl;
+        setCertAsset((prev) => {
+          if (prev?.objectUrl && prev.objectUrl !== asset.objectUrl) {
+            URL.revokeObjectURL(prev.objectUrl);
+          }
+          return asset;
+        });
+      })
+      .catch(() => {
+        // User can still retry via button click
+      });
+
+    return () => {
+      cancelled = true;
+      if (createdUrl) {
+        const urlToRevoke = createdUrl;
+        window.setTimeout(() => URL.revokeObjectURL(urlToRevoke), 15000);
+      }
+    };
+  }, [step, userName, currentAward, currentForecast, serial]);
 
   const isFireworks = step === 'fireworks';
   const stepNumber =
@@ -549,24 +565,43 @@ export default function App() {
 
             {/* Primary thumb-friendly actions */}
             <div className="mt-3 sm:mt-5 grid grid-cols-[1.55fr_1fr] sm:grid-cols-2 gap-2 sm:gap-3">
-              <button
-                type="button"
-                disabled={downloading}
-                onClick={handleDirectDownload}
-                className="party-btn-primary min-h-[44px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-3 sm:px-6 py-2 sm:py-3.5 font-display text-[13px] sm:text-lg font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap disabled:opacity-65"
-              >
-                {downloadStatus === 'done' ? (
-                  <>
-                    <Check className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
-                    <span>Downloaded!</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
-                    <span>{downloading ? 'Saving…' : 'Download certificate'}</span>
-                  </>
-                )}
-              </button>
+              {certAsset ? (
+                <a
+                  href={certAsset.objectUrl || certAsset.dataUrl}
+                  download={certAsset.filename}
+                  onClick={(e) => {
+                    if (needsDownloadPreviewSheet()) {
+                      e.preventDefault();
+                      setDownloadSheetOpen(true);
+                    }
+                    setDownloadStatus('done');
+                    window.setTimeout(() => setDownloadStatus('idle'), 2800);
+                  }}
+                  className="party-btn-primary min-h-[44px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-3 sm:px-6 py-2 sm:py-3.5 font-display text-[13px] sm:text-lg font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap no-underline"
+                >
+                  {downloadStatus === 'done' ? (
+                    <>
+                      <Check className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                      <span>Downloaded!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                      <span>Download certificate</span>
+                    </>
+                  )}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled={downloading}
+                  onClick={handleFallbackDownloadClick}
+                  className="party-btn-primary min-h-[44px] sm:min-h-[54px] rounded-xl sm:rounded-2xl px-3 sm:px-6 py-2 sm:py-3.5 font-display text-[13px] sm:text-lg font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap disabled:opacity-65"
+                >
+                  <Download className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                  <span>{downloading ? 'Preparing…' : 'Download certificate'}</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -633,9 +668,10 @@ export default function App() {
       <DownloadSheet
         open={downloadSheetOpen}
         onClose={() => setDownloadSheetOpen(false)}
-        blob={downloadedBlob}
-        dataUrl={downloadedDataUrl}
-        filename={downloadedFilename}
+        blob={certAsset?.blob ?? null}
+        dataUrl={certAsset?.dataUrl ?? ''}
+        objectUrl={certAsset?.objectUrl ?? ''}
+        filename={certAsset?.filename ?? 'ministry-of-single-affairs-2026-certificate.png'}
         name={userName}
       />
 
